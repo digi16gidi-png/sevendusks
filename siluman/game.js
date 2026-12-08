@@ -1849,6 +1849,7 @@ function titleEmbers() {
 function initMenuBg() { const src = (window.PACK || {})["assets/menu-bg-sheet.webp"]; if (!src) return; const im = new Image(); im.onload = () => { const h = Math.round(im.height / 8); for (let i = 0; i < 8; i++) { const c = document.createElement("canvas"); c.width = 1280; c.height = 720; const cx = c.getContext("2d"); cx.imageSmoothingQuality = "high"; cx.drawImage(im, 0, i * h, im.width, h, 0, 0, 1280, 720); menuBgCache[i] = c.toDataURL("image/webp", 0.92); } if (S && S.mode === "town") render(); }; im.src = src; }
 const MFX = {
   market: [["g", 8, 20, 11], ["g", 92, 18, 11], ["g", 24, 40, 7], ["g", 76, 40, 7], ["sh", 50, 88, 30]],
+  tavern: [["g", 70, 55, 20, "hearth"], ["g", 20, 40, 8], ["g", 50, 25, 7]],
   inn: [["g", 85, 60, 22, "hearth"], ["g", 28, 66, 8], ["g", 8, 28, 8]],
   biz: [["g", 25, 22, 8], ["g", 50, 22, 8], ["g", 80, 22, 8], ["g", 8, 20, 8], ["g", 92, 20, 8]],
   work: [["g", 24, 56, 20, "hearth"], ["g", 90, 52, 10, "pot"], ["fg", 50, 40, 0]],
@@ -1863,7 +1864,7 @@ function renderScene() {
   const TW = S.mode === "town" || (S.mode === "loot" && S.inTownLoot); // a drop in town keeps the town backdrop
   sc.classList.toggle("night", isNight() && !TW);
   sc.classList.toggle("tnight", isNight() && TW); sc.classList.toggle("tday", !isNight() && TW);
-  if (TW) { const mbi = MENUBG[UI.townTab || "market"], mb = mbi != null ? menuBgCache[mbi] : null; sc.innerHTML = (mb ? `<img class="bgwall bgimg own k-menu${isNight() ? " mnight" : ""}" src="${mb}" alt="">${mfxHTML(UI.townTab || "market")}` : A.background(isNight() && A.hasBg("townnight") ? "townnight" : "town")) + (isNight() ? `<div class="lamp l1"></div><div class="lamp l2"></div>` : "") + townScene(); return; }
+  if (TW) { const mbi = MENUBG[UI.townTab || "market"], mb = (UI.townTab === "tavern" && (window.PACK || {})["assets/bg-town-tavern.webp"]) || (mbi != null ? menuBgCache[mbi] : null); sc.innerHTML = (mb ? `<img class="bgwall bgimg own k-menu${isNight() ? " mnight" : ""}" src="${mb}" alt="">${mfxHTML(UI.townTab || "market")}` : A.background(isNight() && A.hasBg("townnight") ? "townnight" : "town")) + (isNight() ? `<div class="lamp l1"></div><div class="lamp l2"></div>` : "") + townScene(); return; }
   if (S.mode === "over") { sc.innerHTML = A.background("camp"); return; }
   if (S.mode === "camp") { const ms = living(); sc.innerHTML = A.background("camp") + `<div class="scenetitle">Camp<small>Floor ${S.floor} · the fire keeps the fog back</small>${statusLine()}</div><div class="prow camp" style="position:absolute;left:0;right:0;bottom:-2%;height:50%;display:flex;justify-content:center;align-items:flex-end;gap:12%;pointer-events:none">${ms.map((m, i) => `<div style="height:100%;display:flex;align-items:flex-end;${i % 2 ? "transform:scaleX(-1)" : ""}">${A.heroBack(D.origins[m.origin].look, m.cls, artKey(m)).replace("<svg viewBox", '<svg style="height:100%" viewBox')}</div>`).join("")}</div>${S.camp && S.camp.line ? `<div class="evtext camptalk">${S.camp.line.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : ""}`; return; }
   let h = A.background((S.battle && S.battle.kind === "boss") || (S.mode !== "battle" && curNode().t === "boss") ? "boss" : "cave", S.floor) + `<div class="fog"></div><div class="fog f2"></div>`;
@@ -1932,15 +1933,16 @@ function renderParty() {
   fitNames();
 }
 function fitNames() { for (const el of document.querySelectorAll("#party .fit")) { el.style.fontSize = ""; let fs = parseFloat(getComputedStyle(el).fontSize), guard = 0; while (el.scrollWidth > el.clientWidth + 1 && fs > 8 && guard++ < 12) { fs -= 1; el.style.fontSize = fs + "px"; } } }
+function railHint() { const r = document.getElementById("rail"); if (!r) return; const f = () => { r.classList.toggle("more", r.scrollHeight - r.clientHeight - r.scrollTop > 6); r.classList.toggle("less", r.scrollTop > 6); }; f(); if (!r._h) { r._h = 1; r.addEventListener("scroll", f, { passive: true }); } }
 function renderCtx() {
   const c = $("#ctx"); let h = "";
   const logH = `<div class="log">${S.log.slice(0, 3).map(esc).join("<br>")}</div>`;
-  const railOn = (html, wide) => { $("#rail").innerHTML = html; $("#app").classList.toggle("hasrail", !!html); $("#app").classList.toggle("wide", !!wide); };
+  const railOn = (html, wide) => { $("#rail").innerHTML = html; setTimeout(railHint, 0); $("#app").classList.toggle("hasrail", !!html); $("#app").classList.toggle("wide", !!wide); };
   railOn(""); let battleActs = "";
   if (S.mode === "town") {
     const tab = UI.townTab || "market";
     const tabs = [["help", "News"], ["market", "Market"], ["inn", "Inn"], ["tavern", "Tavern"], ["biz", "Business"], ["work", "Workshop"], ["orders", "Orders"], ["stash", "Warehouse"], ["board", "Recruit"], ["wall", "Offering Wall"], ["gate", "Well Gate"]];
-    UI._tabs = tabs; UI._tab = tab; const RAIL = { help: "news", market: "market", inn: "inn", tavern: "inn", biz: "biz", work: "work", orders: "orders", stash: "stash", board: "recruit", gate: "gate" };
+    UI._tabs = tabs; UI._tab = tab; const RAIL = { help: "news", market: "market", inn: "inn", tavern: "tavern", biz: "biz", work: "work", orders: "orders", stash: "stash", board: "recruit", gate: "gate" };
     const ico = { help: "ui/i-help", market: "ic/n-merchant", inn: "ic/n-safe", tavern: "ic/lilin", biz: "ic/koin", work: "ic/batangan", orders: "ic/lsegel", stash: "ic/n-chest", board: "ic/tali", wall: "ic/lilin", gate: "ic/n-boss" };
     railOn(tabs.map(([k, n]) => `<button class="rt ${tab === k ? "sel" : ""} ${k === "gate" ? "gate" : ""}" data-a="town:${k}" title="${n}"><img src="${A.railIcon(RAIL[k]) || (k === "wall" ? UIICON["r-offering"] : `assets/${ico[k]}.webp`)}" alt=""><span>${n}</span></button>`).join(""));
     if (tab === "help") {
@@ -2189,7 +2191,7 @@ function endTabHTML(t, o) {
 function endingHTML() {
   return `<div class="px" style="margin:12px 0;padding:12px 14px;border:1px solid #6b4a2a;background:rgba(20,12,8,.7);font-size:15px;line-height:1.5"><p>The Well is quiet. For the first time since the harbor was built, no cold air rises from it. The Ordo bell tolls once from its tower, then does not toll again.</p><p>Your party stands at the rim and counts itself. Some faces are missing. You write each name in the ledger, slowly, and the ink stays dark.</p><p>Far below, something that was sleeping turns over, and begins to listen.</p><p style="text-align:center;margin-top:10px"><b style="font-size:18px;color:#e0c080">Thank you for playing the Tujuh Senja demo</b></p></div>`;
 }
-const BUILD = "v0.79.1-siluman"; // bump on every release
+const BUILD = "v0.79.2-siluman"; // bump on every release
 function renderTitle() {
   const line = ["arsa", "laras", "ratri", "bayu", "seren"];
   const cls = { arsa: "ksatria", laras: "penyembuh", bayu: "pemburu", seren: "penyihir", ratri: "penyembuh" };

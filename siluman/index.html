@@ -942,11 +942,11 @@ html.stg #win-form .fchip b{font-size:12px}html.stg #win-form .fchip small{font-
 </div>
 <div id="wins"></div>
 <div id="overlay"></div>
-<script src="art2.js?v=v0.79.1-siluman"></script>
-<script src="data.js?v=v0.79.1-siluman"></script>
-<script src="i18n.js?v=v0.79.1-siluman"></script>
-<script src="art.js?v=v0.79.1-siluman"></script>
-<script src="game.js?v=v0.79.1-siluman"></script>
+<script src="art2.js?v=v0.79.2-siluman"></script>
+<script src="data.js?v=v0.79.2-siluman"></script>
+<script src="i18n.js?v=v0.79.2-siluman"></script>
+<script src="art.js?v=v0.79.2-siluman"></script>
+<script src="game.js?v=v0.79.2-siluman"></script>
 </body>
 </html>
 
@@ -988,3 +988,12 @@ html.stg .hero{left:3%}
 .rcomp .clsrow button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style>html.stg #win-recruit{width:min(640px,94vw)!important}.rcomp{grid-template-columns:repeat(3,1fr)!important}.rcomp .pf,.rcomp .pf svg{max-height:120px}.rcomp .pf svg{width:100%;height:120px;object-fit:cover}</style>
+<style>/* v0.79.2 scrollable town rail with fade hints */
+#app.hasrail>#rail{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
+#app.hasrail>#rail::-webkit-scrollbar{display:none}
+#rail .rt{flex:1 0 46px!important;max-height:68px}
+@media(max-height:560px){#rail .rt{flex-basis:40px!important}}
+#app.hasrail>#rail.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+#app.hasrail>#rail.less{-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
+#app.hasrail>#rail.more.less{-webkit-mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent)}
+</style>
