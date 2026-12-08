@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Standalone web only: on a portrait phone, host the game in an iframe rotated 90deg so it plays landscape even with rotation locked.
+   Inside the claude.ai artifact viewer (or any frame) this does nothing; the "rotate your phone" overlay is used there. */
+(function () { try {
+  if (window.name === "sdframe" || window.top !== window) return;
+  if (/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname)) return;
+  if (!matchMedia("(pointer:coarse)").matches || Math.min(screen.width, screen.height) >= 900 || innerHeight <= innerWidth) return;
+  window.__sdwrap = true; var u = location.href.replace(/#.*$/, "");
+  document.addEventListener("DOMContentLoaded", function () {
+    var st = document.createElement("style"); st.textContent = "html,body{margin:0;height:100%;background:#0b0806;overflow:hidden}iframe#sdf{position:fixed;left:0;top:0;border:0;background:#0b0806;transform-origin:0 0}"; document.head.appendChild(st);
+    document.body.innerHTML = ""; var f = document.createElement("iframe"); f.id = "sdf"; f.name = "sdframe"; f.setAttribute("allow", "fullscreen;autoplay"); f.src = u; document.body.appendChild(f);
+    function fit() { var W = innerWidth, H = innerHeight; if (W > H) { location.reload(); return; } f.style.width = H + "px"; f.style.height = W + "px"; f.style.transform = "translateX(" + W + "px) rotate(90deg)"; }
+    fit(); addEventListener("resize", fit); addEventListener("orientationchange", function () { setTimeout(fit, 200); });
+    document.addEventListener("touchend", function () { try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () { }); } catch (e) { } }, { once: true });
+  });
+} catch (e) { } })();
+</script>
+
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
