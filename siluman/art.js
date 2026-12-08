@@ -101,6 +101,8 @@ ${a ? `<rect width="128" height="128" fill="url(#pv${stage})" opacity="${a}"/>` 
   };
 
   // Portrait menghadap depan. stage 0..3 = sehat, luka ringan, luka berat, kritis. inj = jumlah Luka Dalam.
+  // placeholder art for Dara: reuses the female prisoner sheets until her own art lands
+  IMG.portrait.dara = IMG.portrait.tahananf; for (const c of ["ksatria", "pemburu", "penyihir", "penyembuh"]) IMG.heroBack["dara:" + c] = IMG.heroBack["tahananf:" + c];
   function portrait(look, stage, opts) {
     opts = opts || {};
     const set = opts.origin && IMG.portrait[opts.origin];

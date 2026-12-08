@@ -11,8 +11,8 @@ window.DATA = {
   },
   contract: { week1: 30, week2: 70, weekRise: 0.2, totalRise: 0, compound: 0.1, floorStep: 0.01, perLevel: 10, fineOutsideTown: 0.25,
     // base week-1 price by background (week 2 scales by week2/week1); generic prisoners are cheap and vary by person
-    base: { bayu: 25, laras: 30, arsa: 35, seren: 40, ratri: 45 }, generic: [15, 25],
-    why: { bayu: "Small-time dock thief: little to lose, cheap to keep.", laras: "Healer with a clean record; the Guild wants a fair fee.", arsa: "Ex-gate guard: trained and trusted, costs more.", seren: "Ordo archivist: the Order wants its own back.", ratri: "The nun the Well refused: heavily guarded, priciest.", tahanan: "Ordinary prisoner: the cheapest to keep." } },
+    base: { dara: 30, bayu: 25, laras: 30, arsa: 35, seren: 40, ratri: 45 }, generic: [15, 25],
+    why: { dara: "Ordo prisoner on loan to a tavern: guarded, but cheap enough.", bayu: "Small-time dock thief: little to lose, cheap to keep.", laras: "Healer with a clean record; the Guild wants a fair fee.", arsa: "Ex-gate guard: trained and trusted, costs more.", seren: "Ordo archivist: the Order wants its own back.", ratri: "The nun the Well refused: heavily guarded, priciest.", tahanan: "Ordinary prisoner: the cheapest to keep." } },
   time: { dayStart: 8, sunrise: 6, sunset: 18, awakeLimit: 18, collapseAt: 30, shortHrs: 3, sleepHrs: 6, demoWeeks: 99 }, // hours
   rest: { shortMax: 2, shortHP: 0.3, shortSTA: 0.5, shortMP: 0.25, ambush: 0.2, innPerMember: 5, healInjury: 25 },
   bagBase: { w: 5, h: 4 },
@@ -40,6 +40,9 @@ window.DATA = {
     bayu:  { name: "Akira",  latar: "A harbor pickpocket whose debt was bought by the guild.",
              bonus: "Slick Fingers: opens chests easily and can try to steal in shops", cls: "pemburu",
              stats: { kek: 2, tan: 4, kec: 1, tah: 2, pes: 2 }, look: { skin: "#a87552", hair: "#171412", cloak: "#3f4450", hairStyle: "hood", instrument: "suling" } },
+    dara:  { name: "Dara", latar: "A copyist the Ordo kept as a prisoner after she copied the wrong page. They lent her to the Rusty Anchor to scrub tables and keep her quiet.",
+             bonus: "Quiet Hands: starts with the Thief trade, opens chests easily and can try to steal in shops", cls: "pemburu",
+             stats: { kek: 1, tan: 4, kec: 2, tah: 1, pes: 3 }, look: { skin: "#c49a7c", hair: "#2a1d18", cloak: "#6a6a6e", hairStyle: "bun", instrument: "suling" } },
     seren: { name: "Irene", latar: "An Order archivist caught copying forbidden records about the seal.",
              bonus: "Sharp Memory: sees what lies two steps ahead on the map", cls: "penyihir",
              stats: { kek: 1, tan: 2, kec: 4, tah: 1, pes: 3 }, look: { skin: "#d4ab88", hair: "#5a3a2a", cloak: "#4e3f5e", hairStyle: "bun", instrument: "rebab" } },
@@ -147,7 +150,7 @@ window.DATA = {
     pencuri:  { name: "Thief", icon: "🗝", desc: "Steals from the market, Pilfers items from enemies in battle and opens locks silently." },
     pedagang: { name: "Trader", icon: "⚖", desc: "Party buys supplies 15% cheaper and sells everything for 10% more." },
   },
-  originProf: { arsa: "pandai", laras: "alkemis", bayu: "pencuri", seren: "pedagang", ratri: "alkemis" },
+  originProf: { dara: "pencuri", arsa: "pandai", laras: "alkemis", bayu: "pencuri", seren: "pedagang", ratri: "alkemis" },
   secondProfLevel: 4,
   // lvl = profession level needed. camp: can also be made at a Safe Spot / Floor Mouth. upgrade: reinforce equipped gear (+1, max +3).
   recipes: [
@@ -472,18 +475,19 @@ window.DATA = {
   // DRAFT texts (Claude drafts for the writer to rewrite)
   strangerNames: { m: ["Darto", "Joko", "Bayu", "Rangga", "Hasan", "Yusuf", "Karim", "Idris", "Omar", "Zaid", "Wei", "Jian", "Hao", "Liang", "Chen", "Ravi", "Arjun", "Dev", "Rohan", "Anil", "Tomas", "Diogo", "Joao", "Pedro", "Mateus", "Hendrik", "Pieter", "Willem", "Jan", "Kenji", "Taro", "Haru", "Ryo", "Sora", "Aziz", "Faisal", "Rashid", "Bilal", "Tariq", "Samuel", "Daniel", "Elias", "Mikael", "Luca", "Marco", "Stefan", "Viktor", "Andrei", "Nikolai", "Kofi", "Kwame", "Tunde", "Jamal", "Ismail", "Surya", "Wira", "Galih"], f: ["Sumi", "Inah", "Ratmi", "Lestari", "Ayu", "Wulan", "Dewi", "Sari", "Melati", "Kenanga", "Aisha", "Layla", "Fatima", "Zahra", "Mariam", "Noor", "Salma", "Yasmin", "Mei", "Lian", "Xiu", "Ling", "Yan", "Hua", "Priya", "Devi", "Anjali", "Lakshmi", "Meera", "Sita", "Maria", "Beatriz", "Ines", "Luisa", "Catarina", "Anneke", "Marijke", "Greet", "Saskia", "Hana", "Yuki", "Akemi", "Sakura", "Mio", "Elena", "Sofia", "Irina", "Katya", "Olga", "Anya", "Amara", "Nia", "Zuri", "Ayesha", "Dara", "Citra", "Laksmi", "Puspa"] },
   lastWordsRandom: [["I did not steal the bread. I only ate it.", "Funny, that is the part they hanged me for."], ["My mother thinks I went to sea.", "Let her keep thinking so."], ["Tell the fog I am not afraid.", "Tell it quickly. My knees disagree."], ["I counted every step on the stairs down.", "Four hundred and nine. Remember that."], ["I forgave the man who sold me.", "I did not forgive the one who bought me. No offense."], ["Is it deep? They say it has no bottom.", "Good. I never liked ends."], ["My daughter has my laugh.", "If you ever hear it, tell her where it came from."], ["It is only a long step.", "I have taken longer ones for worse reasons."], ["Plant something on my side of the wall.", "Anything. Even a weed."], ["I was a good cook once.", "Nobody ever asks about that part."], ["Somebody keep my boots.", "They are better than they look."], ["I am cold. That is all.", "Strange, I thought there would be more to say."], ["Do not pray over me.", "The candles never listened to anyone I knew."], ["I owed three people money.", "Now I owe the Well. At least it collects in full."], ["Say my name right: stress the second part.", "Nobody ever does."], ["I always wanted to see the other side of the sea.", "I suppose this counts as sideways."], ["I was not brave. I was only slow to run.", "Write that down instead."], ["Take my place in line, Redeemer.", "Then you will know what the line is for."], ["The sky is a nice color tonight.", "Funny what you notice."], ["Tell the next one it does not hurt.", "It does not. I am almost sure."]],
-  pleas: { origin: {"arsa": ["Nine years at the gate. Let me stand at yours.", "I know what lives behind the Well's door. Take me, and I will keep it shut."], "laras": ["I have buried enough patients. Take me, and perhaps fewer people on your list.", "Bring me your wounded. I do not need to be paid, only used."], "bayu": ["I know every dock rat by name. I can slip where you cannot.", "Cheap, quick, forgettable. Everything you want in a thief."], "seren": ["I read the Order's seal-books. I know how they cheat. Take me.", "Ink and a clear head. Both are weapons down there."], "ratri": ["The Well refused me once. I would like to see why.", "I will not run, and I will not beg. But I will come."]}, random: ["Please, take me. I can carry anything and I do not eat much.", "I have been in these cells nine months. Anything is better than waiting for a lottery.", "I know the harbor tides. I can read the fog before it moves.", "Buy my contract and I will not waste a single coin of it.", "I was a sailor before they accused me. I know when a rope is about to break.", "I have a sister who thinks I am dead. Let me be useful first.", "They say the Well kills the slow. I am not slow.", "I will fight, carry, cook, bleed. Just not rot here.", "My hands shake, but not when it matters. Give me a chance.", "The guard owes me a favor, and he would rather see me go below than talk.", "I can read, and I can count, and I can run. Pick me.", "If I stay here, the Order draws my name. Down there, at least it is my choice.", "I know two songs that make people laugh even in the dark.", "I will pay you back in whatever the Well gives me.", "Do not look at the scars. Look at the fact that I am still standing.", "I was nobody out there. Down there, maybe I can be somebody's reason."] },
+  pleas: { origin: {"dara": ["I scrubbed your table last night. Buy my debt and I will scrub the Ordo off my name.", "I copied one page too many. Let me read what is written at the bottom of the Well."], "arsa": ["Nine years at the gate. Let me stand at yours.", "I know what lives behind the Well's door. Take me, and I will keep it shut."], "laras": ["I have buried enough patients. Take me, and perhaps fewer people on your list.", "Bring me your wounded. I do not need to be paid, only used."], "bayu": ["I know every dock rat by name. I can slip where you cannot.", "Cheap, quick, forgettable. Everything you want in a thief."], "seren": ["I read the Order's seal-books. I know how they cheat. Take me.", "Ink and a clear head. Both are weapons down there."], "ratri": ["The Well refused me once. I would like to see why.", "I will not run, and I will not beg. But I will come."]}, random: ["Please, take me. I can carry anything and I do not eat much.", "I have been in these cells nine months. Anything is better than waiting for a lottery.", "I know the harbor tides. I can read the fog before it moves.", "Buy my contract and I will not waste a single coin of it.", "I was a sailor before they accused me. I know when a rope is about to break.", "I have a sister who thinks I am dead. Let me be useful first.", "They say the Well kills the slow. I am not slow.", "I will fight, carry, cook, bleed. Just not rot here.", "My hands shake, but not when it matters. Give me a chance.", "The guard owes me a favor, and he would rather see me go below than talk.", "I can read, and I can count, and I can run. Pick me.", "If I stay here, the Order draws my name. Down there, at least it is my choice.", "I know two songs that make people laugh even in the dark.", "I will pay you back in whatever the Well gives me.", "Do not look at the scars. Look at the fact that I am still standing.", "I was nobody out there. Down there, maybe I can be somebody's reason."] },
   // DRAFT last words for the offering scene: placeholders for the writer to rewrite in each character's voice.
   lastWords: {
     arsa:    ["I stood at the city gate for nine years, keeping people out.", "Never once asked what this Well keeps in."],
     laras:   ["Don't look away. I've held enough hands at the end to know it helps.", "Keep the herbs dry. Someone will need them."],
+    dara:    ["I copied the wrong page. I would copy it again.", "Burn what I wrote, Redeemer. Or read it, if you dare."],
     bayu:    ["Tell the docks I finally went to sea.", "Just... the wrong way down."],
     seren:   ["Write it down, Redeemer. Someone has to keep a record of what this city feeds its Well.", "Use my handwriting. They'll know it's true."],
     ratri:   ["It refused me once.", "Let us see whether it has learned better manners."],
     tahanan: ["You never even asked where I was from.", "Remember my name. Nobody else will."]
   },
   offeringArt: { arsa: "treza", laras: "jina", bayu: "akira", seren: "irene", ratri: "gloria" }, // art keys tumbal-{name}-lead / tumbal-{name}-fall; generic prisoners use tumbal
-  offeringItem: { arsa: "his worn headscarf", laras: "her herb pouch", bayu: "his lucky coin", seren: "her cracked glasses", ratri: "her crossed-candle pendant on its red cord" },
+  offeringItem: { dara: "her ink-stained shawl", arsa: "his worn headscarf", laras: "her herb pouch", bayu: "his lucky coin", seren: "her cracked glasses", ratri: "her crossed-candle pendant on its red cord" },
   tips: {
     town: { title: "Rawasenja, the harbor town", text: "This is your base between dives. Buy supplies at the <b>Market</b>, then go through the <b>Well Gate</b>. The board on the right shows what each member's contract will cost on the night of day 7." },
     explore: { title: "Into the Well", text: "Choose the next path in the <b>Path</b> panel on the right side of the screen. Each step costs 1 to 3 hours. Look for <b>Safe Spots</b> to rest, and head back to town before your contracts are billed." },
@@ -559,15 +563,13 @@ window.DATA.tavern = {
     "Fog rats nest in cold fire pits. If you must camp, bring a spark of your own.",
     "The old ferryman won't cross after dusk on the seventh day. He says the water 'comes to collect'.",
   ],
-  nameless: { Dara: { sex: "f", plea: "The Ordo has held me since the autumn tithe. You bought me a drink once. Buy me out, too." } },
   events: [
     { id: "dara1", once: true, title: "A woman by the window",
       text: "A thin woman in a prison-grey shawl nurses a cup she clearly did not pay for. A guard dozes two tables away. She watches your party's candle-marked contracts without blinking. 'Redeemers,' she says softly. 'I was a copyist for the Ordo until I copied the wrong page.'",
       opts: [
-        { label: "Buy her a drink (8c)", cost: 8, set: "dara", log: "Dara thanks you quietly. 'Ask the Redemption Board for me. Say the copyist sent you.'", rep: ["lorong", 1] },
+        { label: "Buy her a drink (8c)", cost: 8, set: "dara", log: "Dara thanks you quietly. 'Ask the Redemption Board for me. Say the copyist sent you.' (Dara can now be redeemed, and appears in Pick Party on future runs.)", rep: ["lorong", 1] },
         { label: "Press her for what the page said", set: "dara", log: "She tells you a little, then stops herself. 'Redeem me and I will tell you the rest.'" },
         { label: "Leave her to the guard", log: "You walk out. The guard stirs and drags her back toward the Ordo cells." },
       ] },
   ],
 };
-window.DATA.tahananSex.Dara = "f";

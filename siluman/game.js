@@ -1110,16 +1110,16 @@ function ransomPrice(o) { return Math.round((o === "tahanan" ? D.start.ransomTah
 function recruitPool() {
   const inParty = new Set(living().map(m => m.origin));
   const list = [];
-  for (const k of ["arsa", "laras", "bayu", "seren", "ratri"]) {
+  for (const k of ["arsa", "laras", "bayu", "seren", "ratri", "dara"]) {
     if (inParty.has(k)) continue;
+    if (k === "dara" && !(meta.dara || meta.dev)) continue;
     if (k === "ratri" && !(S.ratriFree || meta.ratri || meta.dev)) continue;
     const dead = S.dead.includes(D.origins[k].name);
     list.push({ origin: k, dead });
   }
   if (!S.tahananOffer || S.offerWeek !== week()) { S.offerWeek = week(); const taken = new Set(S.party.map(m => m.name).concat(S.dead, wallList().map(f => f.name))); const names = D.tahananNames.filter(n => !taken.has(n)).sort(() => rnd() - 0.5); S.tahananOffer = names.slice(0, 2); S.originOffer = list.map(x => x.origin).sort(() => rnd() - 0.5).slice(0, D.originOffersPerWeek); }
-  const out = list.filter(x => S.originOffer.includes(x.origin) || x.origin === "ratri");
+  const out = list.filter(x => S.originOffer.includes(x.origin) || x.origin === "ratri" || x.origin === "dara");
   S.tahananOffer.forEach(nm => out.push({ origin: "tahanan", name: nm }));
-  if (S.met && S.met.dara && !S.party.some(m => m.name === "Dara") && !S.dead.includes("Dara")) out.unshift({ origin: "tahanan", name: "Dara" });
   return out;
 }
 function recruit(origin, cls, name) {
@@ -1169,7 +1169,7 @@ function mktState() {
 function mktMul(id, side) { const m = mktState(), c = mktCat(id); if (m.flood.includes(c)) return side === "sell" ? 0.75 : 0.85; if (m.demand.includes(c)) return side === "sell" ? 1.3 : 1.2; return 1; }
 const mktTag = id => { const m = mktState(), c = mktCat(id); return m.flood.includes(c) ? ` <span class="mk dn">▼</span>` : m.demand.includes(c) ? ` <span class="mk up">▲</span>` : ""; };
 function lastWordsFor(origin, name) { if (origin && origin !== "tahanan" && D.lastWords[origin]) return D.lastWords[origin]; const L = D.lastWordsRandom; return L[hs(name + (S ? S.seed : 0) + (S ? S.day : 0)) % L.length]; }
-function pleaFor(origin, name) { if (D.tavern.nameless[name]) return D.tavern.nameless[name].plea; if (origin !== "tahanan" && D.pleas.origin[origin]) { const a = D.pleas.origin[origin]; return a[hs(name + (S ? S.day : 0)) % a.length]; } const a = D.pleas.random; return a[hs(name + (S ? S.seed : 0) + "p") % a.length]; }
+function pleaFor(origin, name) { if (origin !== "tahanan" && D.pleas.origin[origin]) { const a = D.pleas.origin[origin]; return a[hs(name + (S ? S.day : 0)) % a.length]; } const a = D.pleas.random; return a[hs(name + (S ? S.seed : 0) + "p") % a.length]; }
 const BRG = { knight: ["K", "#c8a060"], paladin: ["P", "#e0d080"], warrior: ["W", "#d06a4a"], ranger: ["R", "#7fb070"], assassin: ["A", "#9a70c0"], huntsman: ["H", "#b08850"], wizard: ["Z", "#70a0e0"], sorcerer: ["S", "#c060d0"], priest: ["+", "#f0e0a0"], dancer: ["D", "#e08aa0"] }; // placeholder branch icons until art arrives
 const brIco = k => { if (UIICON["br-" + k]) return `<img class="brico" src="${UIICON["br-" + k]}" alt="">`; const [t, col] = BRG[k] || ["?", "#aaa"]; return `<svg class="brico" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#1a120c" stroke="${col}" stroke-width="2"/><text x="16" y="21.5" text-anchor="middle" font-size="16" font-weight="700" fill="${col}" font-family="serif">${t}</text></svg>`; };
 function enemySpr(e) { if (e.hv && A.hasSprite("hollow_" + e.hv.ak)) return A.enemy("hollow_" + e.hv.ak); if (e.hv && D.origins[e.hv.origin]) return A.portrait(D.origins[e.hv.origin].look, 0, { origin: e.hv.ak, cls: e.hv.cls }); return A.enemy(e.def.boss && S.battle && S.battle.phase2 ? "penelan2" : e.key); }
@@ -2189,7 +2189,7 @@ function endTabHTML(t, o) {
 function endingHTML() {
   return `<div class="px" style="margin:12px 0;padding:12px 14px;border:1px solid #6b4a2a;background:rgba(20,12,8,.7);font-size:15px;line-height:1.5"><p>The Well is quiet. For the first time since the harbor was built, no cold air rises from it. The Ordo bell tolls once from its tower, then does not toll again.</p><p>Your party stands at the rim and counts itself. Some faces are missing. You write each name in the ledger, slowly, and the ink stays dark.</p><p>Far below, something that was sleeping turns over, and begins to listen.</p><p style="text-align:center;margin-top:10px"><b style="font-size:18px;color:#e0c080">Thank you for playing the Tujuh Senja demo</b></p></div>`;
 }
-const BUILD = "v0.79.0-siluman"; // bump on every release
+const BUILD = "v0.79.1-siluman"; // bump on every release
 function renderTitle() {
   const line = ["arsa", "laras", "ratri", "bayu", "seren"];
   const cls = { arsa: "ksatria", laras: "penyembuh", bayu: "pemburu", seren: "penyihir", ratri: "penyembuh" };
@@ -2282,13 +2282,13 @@ function nextNpc(wk) {
   for (let i = 1; i < pool.length && used.has(n); i++) n = pool[((sx >> 1) + i) % pool.length];
   return { npc: true, name: n, sex, why: "a stranger drawn from the Guild cells", last: lastWordsFor("tahanan", n + wk) };
 }
-function victimCands() { return ["arsa", "laras", "bayu", "seren", "ratri"].filter(k => !living().some(m => m.origin === k) && !S.dead.includes(D.origins[k].name) && !(k === "ratri" && !(S.ratriFree || meta.ratri || meta.dev))); }
+function victimCands() { return ["arsa", "laras", "bayu", "seren", "ratri", "dara"].filter(k => !living().some(m => m.origin === k) && !S.dead.includes(D.origins[k].name) && !(k === "dara" && !(meta.dara || meta.dev)) && !(k === "ratri" && !(S.ratriFree || meta.ratri || meta.dev))); }
 function nextVictim(wk) {
   wk = wk || Math.floor((S.day - 1) / 7) + 1;
   if (wk >= 2) {
     if (!S.pv || S.pv.wk !== wk) { const c = victimCands(), h = hs((S.seed || 0) + ":pv:" + wk); S.pv = { wk, k: c.length && h % 100 < 50 ? c[(h >> 7) % c.length] : null }; }
     const k = S.pv.k;
-    if (k && victimCands().includes(k)) { const o = D.origins[k]; return { npc: false, origin: k, ak: k, cls: o.cls, level: 1, name: o.name, sex: ["laras", "seren", "ratri"].includes(k) ? "f" : "m", why: "left unclaimed in the Guild cell", last: lastWordsFor(k, o.name), unclaimed: true }; }
+    if (k && victimCands().includes(k)) { const o = D.origins[k]; return { npc: false, origin: k, ak: k, cls: o.cls, level: 1, name: o.name, sex: ["laras", "seren", "ratri", "dara"].includes(k) ? "f" : "m", why: "left unclaimed in the Guild cell", last: lastWordsFor(k, o.name), unclaimed: true }; }
   }
   return nextNpc(wk);
 }
@@ -2378,8 +2378,8 @@ function renderCreateFlow() {
     body = head("2", "Redeemer Origin") + `<div class="cfpre">${Object.entries(D.penebus).map(([k, v]) => `<button class="${C.pen === k ? "sel" : ""}" data-a="pen:${k}">${(window.UIICON || {})["pen-" + k] ? `<img src="${UIICON["pen-" + k]}" alt="" class="cfpi">` : ""}<span class="px">${v.name}</span><ul class="cfperks">${(PERKS[k] || []).map(([ic, t, neg]) => `<li class="${neg ? "neg" : ""}"><i>${ic}</i><span>${t}</span></li>`).join("") || `<li><span>${esc(v.desc)}</span></li>`}</ul></button>`).join("")}</div><div class="cfbar"><button data-a="title">Back</button><button class="pri" data-a="cpre">Next: choose party</button></div>`;
   } else if (C.stage === "pick") {
     const d = C.draft; const taken = C.picks.map(p => p.origin);
-    const keys = ["arsa", "laras", "bayu", "seren", "ratri", "tahanan"];
-    const list = keys.map(k => { const o = D.origins[k]; const lock = k === "ratri" && !ratriOpen; const used = k !== "tahanan" && taken.includes(k); const off = lock || used;
+    const keys = ["arsa", "laras", "bayu", "seren", "ratri", "dara", "tahanan"];
+    const list = keys.map(k => { const o = D.origins[k]; const lock = (k === "ratri" && !ratriOpen) || (k === "dara" && !(meta.dara || meta.dev)); const used = k !== "tahanan" && taken.includes(k); const off = lock || used;
       return `<div class="cfp ${off ? "off" : ""} ${d && d.origin === k ? "on" : ""}" ${off ? "" : `data-a="cdo:${k}"`}><div class="pf" style="${off ? "filter:grayscale(1) brightness(.55)" : ""}">${port(k, o.cls, null)}</div><small>${esc(k === "tahanan" ? "Common prisoner" : o.name)}${lock ? " (locked)" : used ? " (in party)" : ""}</small></div>`; }).join("");
     let right = `<div class="cfdet hint">Pick an origin on the left to see its classes.</div>`;
     if (d) { const o = D.origins[d.origin]; const nSk = d.origin === "tahanan" ? D.skillSlotsTahanan : D.skillSlots; const chosen = d.skills || D.classes[d.cls].skills.slice(0, nSk);
@@ -2463,7 +2463,7 @@ function act(a, ev) {
     case "trumor": { const T = D.tavern; if (S.gold < T.rumorCost) return; S.gold -= T.rumorCost; gf("Tavern", -T.rumorCost); const r = T.rumors[Math.floor(rnd() * T.rumors.length)]; spendSeg(1); log("Rumor: " + r); infoPop("A rumor, for a coin", r, "#e0c080"); save(); render(); return; }
     case "ttreat": { const T = D.tavern; if (S.gold < T.treatCost || S.treatDay === S.day || !D.factions[x]) return; S.gold -= T.treatCost; gf("Tavern", -T.treatCost); S.treatDay = S.day; addRep(x, 1, "bought a round"); spendSeg(1); infoPop("A round for the house", `The regulars raise their cups to you. ${D.factions[x].name} hears about it by morning.`, "#9fd08f"); save(); render(); return; }
     case "tlook": { if (S.gold < 3) return; S.gold -= 3; gf("Tavern", -3); spendSeg(1); S.met = S.met || {}; S.tavDone = S.tavDone || {}; const pool = D.tavern.events.filter(e => !(e.once && S.tavDone[e.id])); if (pool.length && rnd() < 0.6) S.tavEv = pool[Math.floor(rnd() * pool.length)].id; else infoPop("Nothing today", "The room is loud, the ale is weak, and nobody worth meeting walks in.", "#bbb"); save(); render(); return; }
-    case "tevo": { const ev = D.tavern.events.find(e => e.id === S.tavEv); const o = ev && ev.opts[+x]; if (!o) return; if (o.cost) { if (S.gold < o.cost) return; S.gold -= o.cost; gf("Tavern", -o.cost); } S.met = S.met || {}; S.tavDone = S.tavDone || {}; if (o.set) S.met[o.set] = 1; S.tavDone[ev.id] = 1; if (o.rep) addRep(o.rep[0], o.rep[1], "tavern"); S.tavEv = null; log(o.log); infoPop(ev.title, o.log, "#e0c080"); save(); render(); return; }
+    case "tevo": { const ev = D.tavern.events.find(e => e.id === S.tavEv); const o = ev && ev.opts[+x]; if (!o) return; if (o.cost) { if (S.gold < o.cost) return; S.gold -= o.cost; gf("Tavern", -o.cost); } S.met = S.met || {}; S.tavDone = S.tavDone || {}; if (o.set) { S.met[o.set] = 1; if (o.set === "dara") { meta.dara = true; saveMeta(meta); } } S.tavDone[ev.id] = 1; if (o.rep) addRep(o.rep[0], o.rep[1], "tavern"); S.tavEv = null; log(o.log); infoPop(ev.title, o.log, "#e0c080"); save(); render(); return; }
     case "infoclose": { const ip = document.getElementById("infopop"); if (ip) ip.remove(); return; }
     case "mode": { meta.modeAsked = true; saveMeta(meta); UI.askMode = false; setIPH(x === "proto"); render(); return; }
     case "newyes": UI.askNew = false; UI.tutMode = true; act("create"); return;
