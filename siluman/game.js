@@ -2146,7 +2146,7 @@ function endTabHTML(t, o) {
 function endingHTML() {
   return `<div class="px" style="margin:12px 0;padding:12px 14px;border:1px solid #6b4a2a;background:rgba(20,12,8,.7);font-size:15px;line-height:1.5"><p>The Well is quiet. For the first time since the harbor was built, no cold air rises from it. The Ordo bell tolls once from its tower, then does not toll again.</p><p>Your party stands at the rim and counts itself. Some faces are missing. You write each name in the ledger, slowly, and the ink stays dark.</p><p>Far below, something that was sleeping turns over, and begins to listen.</p><p style="text-align:center;margin-top:10px"><b style="font-size:18px;color:#e0c080">Thank you for playing the Tujuh Senja demo</b></p></div>`;
 }
-const BUILD = "v0.78.17-siluman"; // bump on every release
+const BUILD = "v0.78.18-siluman"; // bump on every release
 function renderTitle() {
   const line = ["arsa", "laras", "ratri", "bayu", "seren"];
   const cls = { arsa: "ksatria", laras: "penyembuh", bayu: "pemburu", seren: "penyihir", ratri: "penyembuh" };
