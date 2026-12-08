@@ -545,3 +545,29 @@ window.DATA.rarPerk = {
 window.DATA.links = { discord: "https://discord.gg/dr3sFH8bBA", bug: "https://discord.gg/c2kFC3UXbQ", hallOfFame: "https://gist.githubusercontent.com/digi16gidi-png/7679621bd3e1ff2806cbf89396c7d928/raw/hallOfFame.json" }; // paste the Discord invite URL in discord (bug falls back to it); buttons stay disabled while empty
 
 window.DATA.hofBundled = {"updated":"2026-12-07","runs":[{"name":"ChatGPT BOT","background":"rempah","version":"v0.72","win":false,"floor":2,"days":10,"hours":226,"tumbal":3,"gold":165,"paid":61,"kills":14,"seed":892686672,"code":"DB528-AF1F9","title":"Fell at the Threshold","discord":"chatgpt-bot","date":"2026-12-07","party":[{"origin":"seren","cls":"penyihir","level":3}],"bot":true}]}; // offline fallback: artifact pages cannot fetch other hosts, so verified runs get bundled here by the build thread
+
+// ---- Tavern (skeleton, v0.79): rumors, treats, lore events. All text is placeholder draft. ----
+window.DATA.tavern = {
+  name: "The Rusty Anchor",
+  wait: [{ h: 1, c: 2 }, { h: 2, c: 4 }],
+  rumorCost: 6, treatCost: 25,
+  rumors: [
+    "A dockhand swears the third floor of the Well hums at night, like a choir with its mouths sewn shut.",
+    "Ordo candle-makers are buying every scrap of tallow. Nobody asks why the price of mutton fat doubled.",
+    "The Lorong crews say a debt can be paid in rumors, if the rumor is bleak enough.",
+    "Someone saw a prisoner walk out of the Well alone, last month. The guards deny it. The guards also deny drinking here.",
+    "Fog rats nest in cold fire pits. If you must camp, bring a spark of your own.",
+    "The old ferryman won't cross after dusk on the seventh day. He says the water 'comes to collect'.",
+  ],
+  nameless: { Dara: { sex: "f", plea: "The Ordo has held me since the autumn tithe. You bought me a drink once. Buy me out, too." } },
+  events: [
+    { id: "dara1", once: true, title: "A woman by the window",
+      text: "A thin woman in a prison-grey shawl nurses a cup she clearly did not pay for. A guard dozes two tables away. She watches your party's candle-marked contracts without blinking. 'Redeemers,' she says softly. 'I was a copyist for the Ordo until I copied the wrong page.'",
+      opts: [
+        { label: "Buy her a drink (8c)", cost: 8, set: "dara", log: "Dara thanks you quietly. 'Ask the Redemption Board for me. Say the copyist sent you.'", rep: ["lorong", 1] },
+        { label: "Press her for what the page said", set: "dara", log: "She tells you a little, then stops herself. 'Redeem me and I will tell you the rest.'" },
+        { label: "Leave her to the guard", log: "You walk out. The guard stirs and drags her back toward the Ordo cells." },
+      ] },
+  ],
+};
+window.DATA.tahananSex.Dara = "f";

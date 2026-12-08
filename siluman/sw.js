@@ -9,7 +9,7 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const c = await caches.open(CK);
     if (r.mode === "navigate") { // always try the network first for the page itself so a release shows up immediately
-      try { const res = await Promise.race([fetch(r), new Promise((_, no) => setTimeout(no, 3500))]); if (res && res.ok) c.put(r, res.clone()); return res; } catch (err) { const hit = await c.match(r, { ignoreSearch: true }); if (hit) return hit; return fetch(r); }
+      try { const res = await Promise.race([fetch(r, { cache: "no-cache" }), new Promise((_, no) => setTimeout(no, 3500))]); if (res && res.ok) c.put(r, res.clone()); return res; } catch (err) { const hit = await c.match(r, { ignoreSearch: true }); if (hit) return hit; return fetch(r); }
     }
     const hit = await c.match(r, { ignoreVary: true }); if (hit) return hit;
     const res = await fetch(r); if (res && res.ok && res.status === 200) c.put(r, res.clone()); return res;
